@@ -26,4 +26,10 @@ Where the questions come from. Read to update the questions; the steps do not po
 - Tokens and files: W3C Design Tokens spec; google-labs-code/design.md; Figma developer handoff handbook; GitHub blog on spec-driven development
 - Feeling words and preference: NN/g desirability reaction words; Learning Loop personality sliders; GitLab and Digital.gov preference testing; DesignPref (arXiv 2511.20513)
 
-Not opened when researched: 18F guides, Apple HIG accessibility page, ooux.com, m3.material.io.
+## Values and feeling
+- Brand personality: Aaker, "Dimensions of brand personality", Journal of Marketing Research (1997)
+- Colour and brand perception: Labrecque and Milne, "Exciting red and competent blue", Journal of the Academy of Marketing Science (2012)
+- Colour and emotion across countries: Jonauskaite et al., Psychological Science (2020)
+- Curved against angular shapes and preference: Bar and Neta, Psychological Science (2006)
+
+Not opened when researched (the four papers above too: named from memory, open each before changing a values.md row): 18F guides, Apple HIG accessibility page, ooux.com, m3.material.io.

@@ -47,9 +47,21 @@ For each top task, draw the flow as boxes and arrows: entry, steps, decisions, e
 
 Done when every top task is a flow with entry, exit and an answer at each failure point, and each item above is answered or listed open.
 
-## 5. Words
+## 5. Values
 
-1. Voice: three sample sentences (a greeting, a success, an apology) in clearly different voices.
+What the app stands for, in brand values and character, not features. Look rounds draw their options from these answers, so ask before any look.
+
+1. What does the app stand for? In their words first. Then up to three value cards, ranked, grouped by the five brand personalities (sincere, exciting, competent, sophisticated, rugged); they may name their own.
+2. What must it never stand for?
+3. For each value, two pictures of what it could feel like ("private": quiet or sealed). They pick one or name their own. Log the picked feeling beside the value.
+4. A moment in a top task from round 2 where each value shows.
+5. Play back: "It stands for ___, so it should feel ___, never ___."
+
+Done when each value has a ranked place and a picked feeling, or is listed open. Only picked feelings steer later options; [values.md](values.md) turns them into candidates and is never a rule.
+
+## 6. Words
+
+1. Voice: three sample sentences (a greeting, a success, an apology) in clearly different voices, each written to express a picked value, with an "expresses:" label.
 2. Glossary: each term the product uses and the one word for it.
 3. Formats: dates, times, money, units, numbers, names, in the user's locale.
 4. Wording for a button, an empty screen and an error. Errors say what happened and how to fix it; show the user the shape and ask for their words.
