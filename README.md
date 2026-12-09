@@ -4,7 +4,7 @@ An agent skill that interviews you the way a senior product designer would, then
 
 ```mermaid
 flowchart LR
-  A[A Understand<br/>people, tasks, map, flows, words] --> B[B Look<br/>feel, colour, shape, motion, icons]
+  A[A Understand<br/>people, tasks, map, flows, values, words] --> B[B Look<br/>feel, colour, shape, motion, icons]
   B --> C[C Screens<br/>every screen, every state]
   C --> D[D Playback<br/>you do each top task]
   D --> F[design/ files]
@@ -12,11 +12,11 @@ flowchart LR
   G -->|one line in AGENTS.md| H[Every later agent]
 ```
 
-Twelve rounds in four sittings of about 30 minutes; a 6-screen app takes about 80 minutes. UX comes first because every look question is judged against the jobs and flows it records.
+Thirteen rounds in four sittings of about 30 minutes; a 6-screen app takes about 90 minutes. UX comes first because every look question is judged against the jobs and flows it records.
 
 | You see | The agent never |
 | --- | --- |
-| Your references, then options spread far apart, one in the platform's newest style, labelled | marks a favourite |
+| Your references, then options drawn from the values you gave, one outside them, one in the platform's newest style, each labelled | marks a favourite |
 | A picture to click for each question | fills in a value you did not give |
 | A clickable prototype where you do each top task | writes a rule with no answer behind it |
 

@@ -5,12 +5,12 @@ description: Interview the user like a senior UX and UI designer, then write PRO
 
 # Design interview
 
-Sit with the user as a senior product designer would: understand the people and their jobs first, then the look, then every screen, then play it back. Write only what they gave you. Their picks and words are the design; your preferences are not part of it. The goal is a project where a builder never fills a gap, because every gap is an answer or is marked open.
+Sit with the user as a senior product designer would: understand the people and their jobs first, then what the app stands for, then the look, then every screen, then play it back. Write only what they gave you. Their picks and words are the design; your preferences are not part of it. The goal is a project where a builder never fills a gap, because every gap is an answer or is marked open.
 
 ## Rules that hold in every round
 
-- **No favourite.** A question about taste marks no option as recommended, preselects nothing and praises no pick. Say which line the options spread along ("quiet to loud"), then wait.
-- **References first.** Show what comes from the user's references and the project's current look, then your options spread far apart, with "None of these" and a field for why.
+- **No favourite.** A question about taste marks no option as recommended or "suggested", preselects nothing and praises no pick. Values shape which options appear, never which one is marked. Say which line the options spread along ("quiet to loud"), then wait.
+- **References first.** Show what comes from the user's references and the project's current look, then options spread within their values, one labelled "Outside your values", then the newest style, with "None of these" and a field for why. Each option drawn from values says "expresses: ..." with answer ids ([look.md](look.md)).
 - **Newest style, labelled.** Each look question adds one option in the platform's current style (named in [look.md](look.md)), labelled with that style and the year. It is one more neutral option.
 - **Log every set shown.** As soon as a round is answered, and before the next, write each option's exact values beside the pick and the user's words, as the answer log in [files.md](files.md) sets out. A sitting resumes from the log.
 - **Words are not values.** "Greener" or "a bit rounder" is a direction: show candidates for it and log the one they pick.
@@ -32,18 +32,18 @@ Sit with the user as a senior product designer would: understand the people and 
 
 ## Sittings
 
-The interview is twelve rounds in four sittings of about 30 minutes; a 6-screen app takes about 80 minutes. Each sitting loads only its own file, so the later ones cannot rush the one in front. The user may run them back to back.
+The interview is thirteen rounds in four sittings of about 30 minutes; a 6-screen app takes about 90 minutes. Each sitting loads only its own file, so the later ones cannot rush the one in front. The user may run them back to back.
 
 | Sitting | Rounds | File |
 | --- | --- | --- |
-| A. Understand (UX) | 1 People and jobs, 2 Top tasks and measures, 3 Things and map, 4 Flows, 5 Words | [understand.md](understand.md) |
-| B. Look (UI) | 6 Feel, 7 Colour and type, 8 Shape and density, 9 Motion and feedback, 10 Icons, imagery and sound | [look.md](look.md) |
-| C. Screens | 11 Every screen in every state | [screens.md](screens.md) |
-| D. Playback | 12 Clickable flows | [playback.md](playback.md) |
+| A. Understand (UX) | 1 People and jobs, 2 Top tasks and measures, 3 Things and map, 4 Flows, 5 Values, 6 Words | [understand.md](understand.md) |
+| B. Look (UI) | 7 Feel, 8 Colour and type, 9 Shape and density, 10 Motion and feedback, 11 Icons, imagery and sound | [look.md](look.md) |
+| C. Screens | 12 Every screen in every state | [screens.md](screens.md) |
+| D. Playback | 13 Clickable flows | [playback.md](playback.md) |
 
 ## Steps
 
-1. **Prepare.** Read the repository, any `PRODUCT.md`, `DESIGN.md`, `design/` files and written design rules the user keeps. Ask the user's platform (phone, desktop, web, kiosk or wall screen) and viewing distance. If design files exist, show them and ask whether to extend or replace; skip each round the files already answer, after the user confirms. Adding one screen later runs only rounds 11 and 12. Done when you can state what is known, what only the user can answer, and which sittings to run.
+1. **Prepare.** Read the repository, any `PRODUCT.md`, `DESIGN.md`, `design/` files and written design rules the user keeps. Ask the user's platform (phone, desktop, web, kiosk or wall screen) and viewing distance. If design files exist, show them and ask whether to extend or replace; skip each round the files already answer, after the user confirms. Adding one screen later runs only rounds 12 and 13. Done when you can state what is known, what only the user can answer, and which sittings to run.
 2. **Sitting A.** Open [understand.md](understand.md) and run it. Done when every question is answered or listed as open.
 3. **Sitting B.** Open [look.md](look.md) and run it. Done when every question is answered or listed as open.
 4. **Sitting C.** Open [screens.md](screens.md) and run it. Done when the coverage grid in [files.md](files.md) has no blank cell.

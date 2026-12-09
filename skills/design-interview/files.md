@@ -9,18 +9,19 @@ Append-only. Ids run A1, A2, and so on.
 ```markdown
 # Design answers
 
-## A9 · round 7 · 2026-01-15
+## A9 · round 8 · 2026-01-15
 asked: Which colours feel like yours?
 shown:
 - warm paper: background #F6F3EE, text #2B2A27, accent #1F7A50
 - cool night: background #0F1115, text #E6E8EE, accent #7C9CFF
 - Liquid Glass, Apple 2025: background #EEF1F6, text #1B1D22, accent #0A84FF
+expresses: A14, A15 (warm paper, cool night); outside values (Liquid Glass)
 picked: warm paper
 said: "the quiet green one, it reads like a notebook"
-where: design/rounds/round-7.html (or "chat" when no page was built)
+where: design/rounds/round-8.html (or "chat" when no page was built)
 ```
 
-Facts use the same shape without `shown`, and an unanswered question ends `picked: open`. An answer that replaces a whole earlier one adds `supersedes: A9`. A follow-up that changes one value adds `refines: A9 accent`: that value now comes from the newer answer, and the rest of A9 stands.
+`expresses:` names the value answers an option was drawn from, set by the agent, not the user. Facts use the same shape without `shown`, and an unanswered question ends `picked: open`. An answer that replaces a whole earlier one adds `supersedes: A9`. A follow-up that changes one value adds `refines: A9 accent`: that value now comes from the newer answer, and the rest of A9 stands.
 
 ## PRODUCT.md
 
@@ -37,6 +38,8 @@ Omit a heading with no answer.
 1. Send an invoice [A8]
 ## Measures
 - Send an invoice in under two minutes without help. [A9]
+## Values
+- Private: it feels quiet, never flashy. [A14, A15]
 ## Product Purpose
 ## Operating Context
 ## Capabilities and Constraints
@@ -155,7 +158,7 @@ Check every bullet and token in `DESIGN.md`, every line in `PRODUCT.md`, `design
 
 1. Each line outside Open ends in `[A#]` ids or `[from <path>]`.
 2. Each id exists in `design/answers.md`, none is superseded, and no line takes from an answer a value a later one refined. Each `from` path exists and states the rule.
-3. Each value and claim in the line is in what the cited answer records as picked or said. An option that was only shown does not count.
+3. Each value and claim in the line is in what the cited answer records as picked or said. An option that was only shown does not count, and neither does an `expresses:` label or a [values.md](values.md) row: only a picked value or said words can be cited.
 4. Each token is used by a bullet or a component, and its value is one the user picked. Each component is named by a bullet.
 5. Open lines carry no value.
 

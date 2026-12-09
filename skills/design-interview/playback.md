@@ -2,7 +2,7 @@
 
 The user uses the product before any builder does. A prototype built from logged answers alone shows each screen, state and flow as the user decided, and shows the user's gaps as grey.
 
-## 12. Clickable flows
+## 13. Clickable flows
 
 1. Build a clickable prototype of every flow in every state, at phone width then wide, from logged answers alone. Draw anything unanswered as a plain grey placeholder labelled "open".
 2. Ask the user to do each top task in it, saying aloud what they expect at each step. Note where they stop, hesitate or reach for something absent.
