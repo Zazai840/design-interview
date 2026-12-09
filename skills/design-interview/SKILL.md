@@ -1,24 +1,26 @@
 ---
 name: design-interview
-description: Interview the user like a senior product designer and write a design system that holds only their taste, in PRODUCT.md, DESIGN.md and an answer log every rule cites. Use for a new product's look, a whole redesign, or /design-interview.
+description: Interview the user like a senior UX and UI designer, then write PRODUCT.md, DESIGN.md and design/ files that hold only their answers, so a builder knows every screen, state and pixel. Use for a new product, a whole redesign, a new screen or flow later, or /design-interview.
 ---
 
 # Design interview
 
-Sit with the user as a senior product designer would: learn the product first, then the taste, and write down only what they gave you. Their picks and words are the design system. Your preferences are not part of it.
-
-Each project gets its own interview. The core interview is five rounds, about 15 minutes: product, feel, colour and type, shape and density, playback. Motion, icons and imagery, and voice stay open unless the user raises them.
+Sit with the user as a senior product designer would: understand the people and their jobs first, then the look, then every screen, then play it back. Write only what they gave you. Their picks and words are the design; your preferences are not part of it. The goal is a project where a builder never fills a gap, because every gap is an answer or is marked open.
 
 ## Rules that hold in every round
 
 - **No favourite.** A question about taste marks no option as recommended, preselects nothing and praises no pick. Say which line the options spread along ("quiet to loud"), then wait.
-- **References first.** Show what comes from the user's own references (and the project's current look, if it has one), then your options, spread far apart, with "None of these" and a field for why.
-- **Log every set shown.** As soon as a round is answered, and before the next, write each option's exact values beside the pick and the user's words, as the answer log in [files.md](files.md) sets out. An interrupted interview resumes from the log and the round pages.
+- **References first.** Show what comes from the user's references and the project's current look, then your options spread far apart, with "None of these" and a field for why.
+- **Newest style, labelled.** Each look question adds one option in the platform's current style (named in [look.md](look.md)), labelled with that style and the year. It is one more neutral option.
+- **Log every set shown.** As soon as a round is answered, and before the next, write each option's exact values beside the pick and the user's words, as the answer log in [files.md](files.md) sets out. A sitting resumes from the log.
 - **Words are not values.** "Greener" or "a bit rounder" is a direction: show candidates for it and log the one they pick.
-- **Silence is open.** A skipped question, "I don't know" or "you choose" is logged as open and goes under Open with no value.
+- **Silence is open.** A skipped question, "I don't know" or "you choose" is logged as open and listed under Open with no value.
 - **One difference at a time.** Options differ only in what the question asks; everything not yet chosen is drawn the same in each, in plain grey.
-- **Pictures over words.** One page per round, each question led by what it looks like, drawn with the product's own content. Use your host's card or question tool if it can show pictures; otherwise write a self-contained HTML file in `design/rounds/` and take answers in chat.
-- **Find facts yourself.** Read the repository and open the reference products before asking. Ask the user to confirm what you found, and spend their time on decisions only they can make.
+- **Real content.** Draw every option with the product's own data, including its longest name and its empty first day.
+- **Pictures to click.** One page per round, each question led by a picture and answered by a click; typing is optional. Use your host's card or question tool if it shows pictures; otherwise write a self-contained HTML file in `design/rounds/` and take answers in chat.
+- **Find facts yourself.** Read the repository and open the reference products before asking. The user confirms what you found with one click and spends their time on decisions only they can make.
+- **Floors, not opinions.** Every option drawn passes WCAG 2.2 AA: text contrast, 24 px targets, visible focus, no information by colour alone. When a user's own value fails, show the measured ratio and passing neighbours; they choose.
+- **Plain words.** The user may be no designer: name each choice by what it looks like or does.
 
 ## Talk like a designer
 
@@ -28,15 +30,28 @@ Each project gets its own interview. The core interview is five rounds, about 15
 - When two answers collide (said calm, picked loud), show both and ask which wins.
 - Close each round by playing back what you heard in a few lines.
 
+## Sittings
+
+The interview is twelve rounds in four sittings of about 30 minutes; a 6-screen app takes about 80 minutes. Each sitting loads only its own file, so the later ones cannot rush the one in front. The user may run them back to back.
+
+| Sitting | Rounds | File |
+| --- | --- | --- |
+| A. Understand (UX) | 1 People and jobs, 2 Top tasks and measures, 3 Things and map, 4 Flows, 5 Words | [understand.md](understand.md) |
+| B. Look (UI) | 6 Feel, 7 Colour and type, 8 Shape and density, 9 Motion and feedback, 10 Icons, imagery and sound | [look.md](look.md) |
+| C. Screens | 11 Every screen in every state | [screens.md](screens.md) |
+| D. Playback | 12 Clickable flows | [playback.md](playback.md) |
+
 ## Steps
 
-1. **Prepare.** Read the repository, any `PRODUCT.md`, `DESIGN.md` and `design/answers.md`, and written design rules the user already keeps. If a `DESIGN.md` exists, show it and ask whether to extend it or replace it. Done when you can state what is already known and what only the user can answer.
-2. **Run rounds 1 to 4** with the questions in [questions.md](questions.md). When one answer shapes the next question's options (light or dark before palettes), split the round into two pages. Done when every question is answered or listed as open.
-3. **Playback (round 5).** Build a playable preview of the main screen and the core components, at phone width then wide, from logged answers alone. Draw anything unanswered as a plain grey placeholder labelled "open". The user corrects it until they confirm; log each correction and the confirmation. Done when the user has confirmed the preview.
-4. **Write** `PRODUCT.md`, `DESIGN.md` and `design/answers.md` from [files.md](files.md).
-5. **Audit** with the trace audit in [files.md](files.md), in a fresh agent that did not run the interview where your host has one. Done when every row passes.
-6. **Point agents at it** with the agent line in [files.md](files.md). Show the user the files and the audit result.
+1. **Prepare.** Read the repository, any `PRODUCT.md`, `DESIGN.md`, `design/` files and written design rules the user keeps. Ask the user's platform (phone, desktop, web, kiosk or wall screen) and viewing distance. If design files exist, show them and ask whether to extend or replace; skip each round the files already answer, after the user confirms. Adding one screen later runs only rounds 11 and 12. Done when you can state what is known, what only the user can answer, and which sittings to run.
+2. **Sitting A.** Open [understand.md](understand.md) and run it. Done when every question is answered or listed as open.
+3. **Sitting B.** Open [look.md](look.md) and run it. Done when every question is answered or listed as open.
+4. **Sitting C.** Open [screens.md](screens.md) and run it. Done when the coverage grid in [files.md](files.md) has no blank cell.
+5. **Sitting D.** Open [playback.md](playback.md) and run it. Done when the user has done every top task in the prototype and confirmed it.
+6. **Write** every project file from [files.md](files.md).
+7. **Audit** with the trace audit and the coverage audit in [files.md](files.md), in a fresh agent that did not run the interview where your host has one. Done when every row passes.
+8. **Point agents at it** with the agent line in [files.md](files.md). Show the user the files and the audit result.
 
 ## After the interview
 
-A later correction is a new answer: add it to `design/answers.md` with `supersedes:` when it replaces one, change the rule to cite it, and run the audit again. Corrections gathered by the `learn-taste` skill go into the same log.
+A later correction is a new answer: add it to `design/answers.md` with `supersedes:` when it replaces one, change the rule to cite it, and run both audits again. Corrections gathered by the `learn-taste` skill go into the same log. Sources behind the questions are in [sources.md](sources.md).
