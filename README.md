@@ -4,17 +4,23 @@ An agent skill that interviews you the way a senior product designer would, then
 
 ```mermaid
 flowchart LR
-  P[1 Product] --> F[2 Feel] --> C[3 Colour and type] --> S[4 Shape and density] --> B[5 Playback preview]
-  B --> A[design/answers.md]
-  A -->|every rule cites an answer| D[DESIGN.md and PRODUCT.md]
-  D -->|one line in AGENTS.md| G[Every later agent]
+  A[A Understand<br/>people, tasks, map, flows, words] --> B[B Look<br/>feel, colour, shape, motion, icons]
+  B --> C[C Screens<br/>every screen, every state]
+  C --> D[D Playback<br/>you do each top task]
+  D --> F[design/ files]
+  F -->|every line cites an answer| G[PRODUCT.md and DESIGN.md]
+  G -->|one line in AGENTS.md| H[Every later agent]
 ```
+
+Twelve rounds in four sittings of about 30 minutes; a 6-screen app takes about 80 minutes. UX comes first because every look question is judged against the jobs and flows it records.
 
 | You see | The agent never |
 | --- | --- |
-| Your references, then options spread far apart | marks a favourite |
-| One visual page per round, about 15 minutes in all | fills in a value you did not give |
-| A playable preview to confirm | writes a rule with no answer behind it |
+| Your references, then options spread far apart, one in the platform's newest style, labelled | marks a favourite |
+| A picture to click for each question | fills in a value you did not give |
+| A clickable prototype where you do each top task | writes a rule with no answer behind it |
+
+Every screen in every state has your answer or is marked open. A coverage audit checks the whole grid, so a builder meets no blank cell and asks you before building on an open one.
 
 Anything you did not decide is listed as open. A builder that needs it asks you first.
 
@@ -39,9 +45,12 @@ Then, in a project, run `/design-interview`, or ask your agent to design a new p
 
 | File | Holds |
 | --- | --- |
-| `PRODUCT.md` | users, purpose, context, principles |
-| `DESIGN.md` | tokens and rules in the [DESIGN.md format](https://github.com/google-labs-code/design.md), plus what is still open |
+| `PRODUCT.md` | users, jobs, top tasks, measures, context, principles |
+| `DESIGN.md` | tokens (colour, type, shape, motion, icons) and rules in the [DESIGN.md format](https://github.com/google-labs-code/design.md), plus what is still open |
+| `design/flows.md` | each top task as steps, and first run, permissions, undo |
+| `design/screens/<screen>.md` | each screen's goal, order, sizes, interaction and every state |
+| `design/words.md` | voice, glossary, formats, button, empty and error wording |
 | `design/answers.md` | each set of options shown, your pick and your words |
-| `AGENTS.md` | the line that sends agents to `DESIGN.md` |
+| `AGENTS.md` | the line that sends agents to these files |
 
 The skill is in [`skills/design-interview/`](skills/design-interview/).
