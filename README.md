@@ -18,6 +18,15 @@ flowchart LR
 
 Anything you did not decide is listed as open. A builder that needs it asks you first.
 
+## Example: openstream
+
+[openstream](https://github.com/Zazai840/openstream), a Mac dictation app, before and after one interview. Its screens were then rebuilt from the `DESIGN.md` it wrote.
+
+| Before | After |
+| --- | --- |
+| <img src="docs/openstream/home-before.png" alt="openstream Home before: beige paper theme, outlined cards, icon sidebar"> | <img src="docs/openstream/home-after.png" alt="openstream Home after: grey ground, raised white cards, a large count of words dictated today"> |
+| <img src="docs/openstream/settings-before.png" alt="openstream Settings before: outlined card with thin lines between rows"> | <img src="docs/openstream/settings-after.png" alt="openstream Settings after: one raised card, no row lines, a solid Change shortcut button"> |
+
 ## Install
 
 ```sh
