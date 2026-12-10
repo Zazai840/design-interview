@@ -22,6 +22,8 @@ Thirteen rounds in four sittings of about 30 minutes; a 6-screen app takes about
 
 Every screen in every state has your answer or is marked open. A coverage audit checks the whole grid, so a builder meets no blank cell and asks you before building on an open one.
 
+What you already said in your opening message is quoted back in one list for a click, then not asked again; only exact values count, never a mood or a direction.
+
 Anything you did not decide is listed as open. A builder that needs it asks you first.
 
 ## Example: openstream

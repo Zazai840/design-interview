@@ -4,7 +4,7 @@ Fill the templates from logged answers only. Delete any template line or section
 
 ## design/answers.md
 
-Append-only. Ids run A1, A2, and so on.
+Append-only. Ids run A1, A2, and so on. The first section, `## Prompt`, holds everything the user wrote before round 1 word for word, saved once and never edited; it takes no id. A question it answers is logged as an ordinary answer with no `shown`, a `said` quote copied from the prompt and a `from prompt: yes` line.
 
 ```markdown
 # Design answers
@@ -19,6 +19,14 @@ expresses: A14, A15 (warm paper, cool night); outside values (Liquid Glass)
 picked: warm paper
 said: "the quiet green one, it reads like a notebook"
 where: design/rounds/round-8.html (or "chat" when no page was built)
+```
+
+```markdown
+## A10 · round 8 · 2026-01-15
+asked: Which accent colour?
+picked: #1F7A50
+said: "accent #1F7A50"
+from prompt: yes
 ```
 
 `expresses:` names the value answers an option was drawn from, set by the agent, not the user. Facts use the same shape without `shown`, and an unanswered question ends `picked: open`. An answer that replaces a whole earlier one adds `supersedes: A9`. A follow-up that changes one value adds `refines: A9 accent`: that value now comes from the newer answer, and the rest of A9 stands.
@@ -161,9 +169,11 @@ Check every bullet and token in `DESIGN.md`, every line in `PRODUCT.md`, `design
 3. Each value and claim in the line is in what the cited answer records as picked or said. An option that was only shown does not count, and neither does an `expresses:` label or a [values.md](values.md) row: only a picked value or said words can be cited.
 4. Each token is used by a bullet or a component, and its value is one the user picked. Each component is named by a bullet.
 5. Open lines carry no value.
+6. For an answer with `from prompt: yes`, the `said` quote appears word for word in `## Prompt`, and each picked value appears in that quote. A quote that is not there, or a value the quote does not name, fails the answer and every line citing it.
 
 ## Coverage audit
 
+0. A prompt answer counts like any other answer in the checks below.
 1. Every screen in the map has a `design/screens/<screen>.md`, and every state row holds an answer id, "n/a" with a reason, or "open".
 2. Every step of every flow names a screen that exists.
 3. Every noun from round 3 appears on at least one screen.
