@@ -54,3 +54,5 @@ Then, in a project, run `/design-interview`, or ask your agent to design a new p
 | `AGENTS.md` | the line that sends agents to these files |
 
 The skill is in [`skills/design-interview/`](skills/design-interview/).
+
+The list of slop signs in `slop.md` is based on ideas from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0).

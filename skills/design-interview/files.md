@@ -172,6 +172,10 @@ Check every bullet and token in `DESIGN.md`, every line in `PRODUCT.md`, `design
 
 Report one table: line or cell, trace, pass or fail with the reason. A failing line moves to Open with its value removed, or goes back to the user as a question. Repair a gap by asking, never by choosing a value or attaching an id yourself. Run both audits again until every row passes.
 
+## Slop check
+
+Run the slop check in [slop.md](slop.md) on the prototype or, once they exist, the built screens. It finds only: each row is a sign, its screen and the `DESIGN.md` line it contradicts or the gap, and each fix is a `DESIGN.md` value the user gave or a question to them.
+
 ## Agent line
 
 Add to the project's `AGENTS.md`, creating it if missing:

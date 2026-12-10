@@ -43,15 +43,15 @@ The interview is thirteen rounds in four sittings of about 30 minutes; a 6-scree
 
 ## Steps
 
-1. **Prepare.** Read the repository, any `PRODUCT.md`, `DESIGN.md`, `design/` files and written design rules the user keeps. Ask the user's platform (phone, desktop, web, kiosk or wall screen) and viewing distance. If design files exist, show them and ask whether to extend or replace; skip each round the files already answer, after the user confirms. Adding one screen later runs only rounds 12 and 13. Done when you can state what is known, what only the user can answer, and which sittings to run.
+1. **Prepare.** Read the repository, any `PRODUCT.md`, `DESIGN.md`, `design/` files and written design rules the user keeps. Ask the user's platform (phone, desktop, web, kiosk or wall screen) and viewing distance. If design files exist, show them and ask whether to extend or replace; skip each round the files already answer, after the user confirms. Adding one screen later runs only rounds 12 and 13. On a redesign, run the redesign audit in [slop.md](slop.md): list the slop signs in today's screens and ask the user to keep or drop each. Done when you can state what is known, what only the user can answer, and which sittings to run.
 2. **Sitting A.** Open [understand.md](understand.md) and run it. Done when every question is answered or listed as open.
 3. **Sitting B.** Open [look.md](look.md) and run it. Done when every question is answered or listed as open.
 4. **Sitting C.** Open [screens.md](screens.md) and run it. Done when the coverage grid in [files.md](files.md) has no blank cell.
 5. **Sitting D.** Open [playback.md](playback.md) and run it. Done when the user has done every top task in the prototype and confirmed it.
 6. **Write** every project file from [files.md](files.md).
-7. **Audit** with the trace audit and the coverage audit in [files.md](files.md), in a fresh agent that did not run the interview where your host has one. Done when every row passes.
+7. **Audit** with the trace audit, the coverage audit and the slop check in [files.md](files.md), in a fresh agent that did not run the interview where your host has one. Done when every row passes.
 8. **Point agents at it** with the agent line in [files.md](files.md). Show the user the files and the audit result.
 
 ## After the interview
 
-A later correction is a new answer: add it to `design/answers.md` with `supersedes:` when it replaces one, change the rule to cite it, and run both audits again. Corrections gathered by the `learn-taste` skill go into the same log. Sources behind the questions are in [sources.md](sources.md).
+A later correction is a new answer: add it to `design/answers.md` with `supersedes:` when it replaces one, change the rule to cite it, and run the audits again. Corrections gathered by the `learn-taste` skill go into the same log. Sources behind the questions are in [sources.md](sources.md).
