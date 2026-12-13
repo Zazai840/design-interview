@@ -2,6 +2,8 @@
 
 Taste is judged against the people and their jobs, so these rounds come first. Drop a question the repository already answers, after the user confirms the fact. Round 3 onward draws pictures; rounds 1 and 2 may be words.
 
+Layout: Step deck ([layouts/deck.html](layouts/deck.html)), one question at a time. Options without a picture show their words.
+
 Each round ends on its done line. Log answers before the next round.
 
 ## 1. People and jobs

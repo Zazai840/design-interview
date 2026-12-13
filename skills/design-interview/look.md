@@ -2,6 +2,8 @@
 
 Show every option on the product's own main screen with its real content, judged against the jobs, flows and values from sitting A. Every option passes the floors in [SKILL.md](SKILL.md).
 
+Layout: Step deck ([layouts/deck.html](layouts/deck.html)), one question at a time with the option mocks drawn on the product's main screen and a large view of the one pointed at.
+
 ## How options are drawn
 
 Each look question shows, in this order: the user's references; options spread within the logged values and picked feelings, each labelled "expresses: <feeling words> [A# ids]", drawn by reading the matching rows of [values.md](values.md); one option labelled "Outside your values", drawn from a feeling the user did not pick, to test that the values are right; then the newest style (see Newest style below). Mark none as best. If the user picks the outside option, show both it and the value it contradicts and ask which wins. With no logged values, skip the labels and run as before.

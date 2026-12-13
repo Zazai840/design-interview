@@ -24,6 +24,8 @@ Every screen in every state has your answer or is marked open. A coverage audit 
 
 What you already said in your opening message is quoted back in one list for a click, then not asked again; only exact values count, never a mood or a direction.
 
+Rounds open as pre-made [Lavish](https://github.com/kunchenguid/lavish-axi) layouts when `lavish-axi` is installed: click the mock-ups, annotate them, and Send returns your picks to the agent. Without Lavish the same page opens directly and a Copy answers button hands them over.
+
 Anything you did not decide is listed as open. A builder that needs it asks you first.
 
 ## Example: openstream
