@@ -12,7 +12,8 @@ Round JSON: { round, title, product, css?, prototype, start?, questions: [ { id,
 - Picking or pointing at an option sets data-<question id>="<option id>" on the prototype's root, so css can restyle or reorder it: [data-order="list-first"] .hero{order:2}.
 - pin: a CSS selector for the part of the prototype the question changes; the numbered pin sits on it and shows only while that part is on screen.
 - Write "<" as < inside the JSON so the script block stays valid.
-The frame shares its picking, answer text, Copy and Send code with deck.html; change both together.
+The frame shares its picking, answer text, note, Copy and Send code with deck.html; change both together.
+With Lavish, annotation is Lavish's own box; without it, the page lets the person click a part and write a note on it, and Copy answers carries each note in `said`.
 -->
 <style>
 :root{--di-bg:#ececee;--di-sf:#fafafb;--di-tx:#26262a;--di-mu:#5d5d63;--di-ln:#c9c9ce;--di-ac:#3b3b42;--di-on:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -55,6 +56,19 @@ body{margin:0;background:var(--di-bg);color:var(--di-tx)}
 .di-acts .di-pri{background:var(--di-ac);color:var(--di-on)}
 .di-acts button:focus-visible,.di-list button:focus-visible,.di-pin:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 #out{width:100%;min-height:160px}
+.di-hint,.di-tools{color:var(--di-mu);margin:6px 0}
+.di-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-start}
+.di-stage.di-ann .di-m [data-screen]:not([data-goto]){cursor:crosshair}
+.di-noted{outline:3px dashed #8a4b00!important;outline-offset:-3px}
+.di-mark{font:700 14px/1 system-ui,sans-serif;position:absolute;z-index:3;min-width:26px;height:26px;padding:0 6px;border-radius:6px;border:2px solid #fff;background:#8a4b00;color:#fff;cursor:pointer;box-shadow:0 1px 4px #0006}
+.di-m .di-mark{min-width:38px;height:38px;font-size:22px;border-width:3px}
+.di-mark:focus-visible,.di-tools button:focus-visible,.di-pop button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.di-tools button,.di-pop button{font:inherit;min-height:32px;min-width:32px;padding:4px 12px;border-radius:6px;border:1px solid var(--di-ac);background:var(--di-sf);color:var(--di-tx);cursor:pointer}
+.di-tools button[aria-pressed=true],.di-pop .di-pri{background:var(--di-ac);color:var(--di-on)}
+.di-pop{position:absolute;z-index:10;width:300px;max-width:calc(100vw - 16px);padding:10px;border:1px solid var(--di-ac);border-radius:8px;background:var(--di-sf);box-shadow:0 6px 24px #0004}
+.di-pop label{display:block;color:var(--di-mu)}.di-pop b{color:var(--di-tx);word-break:break-word}
+.di-pop textarea{display:block;width:100%;min-height:64px;margin:6px 0;padding:8px;font:inherit;color:var(--di-tx);background:var(--di-bg);border:1px solid var(--di-ln);border-radius:6px}
+.di-pop div{display:flex;gap:8px}
 [hidden]{display:none!important}
 </style>
 <style id="round-css"></style>
@@ -65,6 +79,7 @@ body{margin:0;background:var(--di-bg);color:var(--di-tx)}
   <div>
     <div class="di-wrap" id="wrap"><div class="di-stage" id="stage"><div class="di-m" id="proto"></div></div></div>
     <p class="di-hint">Use the prototype as you would the product. Click the numbered pins to answer, or click any part to leave a note on it.</p>
+    <div class="di-tools" id="tools" hidden><button type="button" id="notemode" aria-pressed="false">Note mode: off</button><span>In note mode, menu items take notes instead of opening their screen.</span><button type="button" id="addscreen">Note on the whole screen</button></div>
   </div>
   <aside class="di-panel">
     <section id="qpanel"></section>
@@ -77,6 +92,10 @@ body{margin:0;background:var(--di-bg);color:var(--di-tx)}
     <textarea id="out" readonly hidden aria-label="Answers to copy"></textarea>
   </aside>
 </div>
+<form class="di-pop" id="pop" hidden aria-label="Note on a part of the picture">
+  <label>Note on <b id="pop-part"></b><textarea id="pop-text" aria-label="Your note"></textarea></label>
+  <div><button type="submit" class="di-pri">Save note</button><button type="button" id="pop-del">Remove</button><button type="button" id="pop-x">Cancel</button></div>
+</form>
 <script type="application/json" id="round">{
  "round": 12,
  "title": "Home screen",
@@ -140,7 +159,35 @@ proto.querySelectorAll('[data-goto]').forEach(function(e){e.setAttribute('role',
 screen=screen||proto.querySelector('[data-screen]').dataset.screen;
 Q.forEach(function(q,n){var b=document.createElement('button');b.type='button';b.className='di-pin';b.textContent=n+1;b.setAttribute('aria-label','Question '+(n+1)+': '+q.ask);b.dataset.pin=n;wrap.appendChild(b)});
 
-function said(q){return(words[q.id]||'').trim()}
+var notes=[],popEl=$('#pop'),popNote=null;
+function own(){return!window.lavish}
+function tame(s){return String(s).replace(/"/g,"'").replace(/\s+/g,' ').trim()}
+function pathOf(el,root){var p=[];for(;el&&el!==root;el=el.parentNode)p.unshift(Array.prototype.indexOf.call(el.parentNode.children,el));return p}
+function elAt(root,p){for(var k=0;k<p.length&&root;k++)root=root.children[p[k]];return root}
+function partOf(el,root,whole){
+  if(el===root)return whole;
+  var c=(el.getAttribute('class')||'').split(/\s+/).filter(function(x){return x&&x.indexOf('di-')!==0})[0],t=tame(el.textContent);
+  if(t.length>40)t=t.slice(0,40)+'...';
+  return t||c?[t&&"'"+t+"'",c&&'(.'+c+')'].filter(Boolean).join(' '):'<'+el.tagName.toLowerCase()+'>'}
+function fmt(n){return '['+n.where+': '+n.part+' - '+n.text+']'}
+function notesOf(q){return notes.filter(function(n){return n.q===q.id}).map(fmt).join(' ')}
+function closePop(){popEl.hidden=true;popNote=null}
+function openPop(n,i,x,y){
+  popNote={n:n,i:i};
+  $('#pop-part').textContent=n.where+': '+n.part;$('#pop-text').value=n.text;$('#pop-del').hidden=i<0;
+  popEl.hidden=false;
+  popEl.style.left=Math.max(8,Math.min(x+scrollX,document.documentElement.clientWidth-popEl.offsetWidth-8))+'px';
+  popEl.style.top=(y+scrollY+14)+'px';
+  $('#pop-text').focus()}
+popEl.addEventListener('submit',function(e){
+  e.preventDefault();var p=popNote,t=tame($('#pop-text').value);closePop();if(!p)return;
+  if(!t){if(p.i>=0)notes.splice(p.i,1)}else{p.n.text=t;if(p.i<0)notes.push(p.n)}
+  refresh()});
+$('#pop-del').onclick=function(){var p=popNote;closePop();if(p&&p.i>=0){notes.splice(p.i,1);refresh()}};
+$('#pop-x').onclick=closePop;
+popEl.addEventListener('keydown',function(e){if(e.key==='Escape')closePop()});
+var noting=false;
+function said(q){return [(words[q.id]||'').trim(),notesOf(q)].filter(Boolean).join(' ')}
 function text(){
   return 'Round '+R.round+' · '+R.title+(R.product?' · '+R.product:'')+'\n'+Q.map(function(q){
     var p=picks[q.id],ex=q.options.filter(function(o){return o.expresses}).map(function(o){return o.expresses+' ('+o.label+')'}).join('; ');
@@ -150,15 +197,25 @@ function data(){return{round:R.round,answers:Q.map(function(q){return{id:q.id,pi
 
 function setAttr(q,id){var a='data-'+q.id;if(id&&id!=='none')proto.setAttribute(a,id);else proto.removeAttribute(a)}
 function applyPicks(){Q.forEach(function(q){setAttr(q,picks[q.id])})}
+function screenEl(){return proto.querySelector('[data-screen="'+screen+'"]')}
 function place(){
   var w=stage.clientWidth,s=w/960;if(!w)return;
+  $('#tools').hidden=!own();stage.classList.toggle('di-ann',own());
   proto.style.transform='scale('+s+')';stage.style.height=proto.offsetHeight*s+'px';
   proto.querySelectorAll('[data-screen]').forEach(function(e){e.hidden=e.dataset.screen!==screen});
   var W=wrap.getBoundingClientRect();
   Q.forEach(function(q,n){var b=$('[data-pin="'+n+'"]'),t=proto.querySelector(q.pin),r=t&&t.getBoundingClientRect();
     b.hidden=!r||!r.width;if(b.hidden)return;
     b.style.left=Math.min(r.right-W.left-14,W.width-30)+'px';b.style.top=Math.max(r.top-W.top-14,0)+'px';
-    b.classList.toggle('done',!!picks[q.id]);b.setAttribute('aria-pressed',String(n===cur))})}
+    b.classList.toggle('done',!!picks[q.id]);b.setAttribute('aria-pressed',String(n===cur))});
+  wrap.querySelectorAll('.di-mark').forEach(function(x){x.remove()});
+  proto.querySelectorAll('.di-noted').forEach(function(x){x.classList.remove('di-noted')});
+  notes.forEach(function(n,gi){
+    var el=n.screen===screen&&elAt(proto,n.path),r=el&&el.getBoundingClientRect();if(!r||!r.width)return;
+    el.classList.add('di-noted');
+    var b=document.createElement('button');b.type='button';b.className='di-mark';b.textContent=gi+1;b.dataset.n=gi;b.setAttribute('aria-label','Note '+(gi+1)+' on '+n.part+'. Edit');
+    b.style.left=Math.max(0,r.left-W.left-13)+'px';b.style.top=Math.max(0,r.top-W.top-13)+'px';wrap.appendChild(b)})}
+function refresh(){panel()}
 function panel(){
   var q=Q[cur];
   $('#qpanel').innerHTML='<h2>'+(cur+1)+'. '+esc(q.ask)+'</h2><p class="di-line">'+esc(q.line)+'</p><fieldset class="di-fs"><legend>'+esc(q.ask)+'</legend>'+
@@ -167,11 +224,21 @@ function panel(){
    '<label class="di-words">Your words (optional). If none of these fit, say what is missing.<textarea>'+esc(words[q.id]||'')+'</textarea></label>';
   $('#list').innerHTML=Q.map(function(x,n){var p=picks[x.id];return '<li><button type="button" data-q="'+n+'"'+(n===cur?' aria-current="true"':'')+'><span>'+(n+1)+'. '+esc(x.ask)+'</span><span>'+(p?(p==='none'?'none':esc(optOf(x,p).label)):'open')+'</span></button></li>'}).join('');
   place()}
-function go(n){cur=n;panel();var t=proto.querySelector(Q[n].pin);var sc=t&&t.closest('[data-screen]');if(sc&&sc.dataset.screen!==screen){screen=sc.dataset.screen;place()}}
-function nav(name){screen=name;place()}
-proto.addEventListener('click',function(e){var g=e.target.closest('[data-goto]');if(g)nav(g.dataset.goto)});
+function go(n){closePop();cur=n;panel();var t=proto.querySelector(Q[n].pin);var sc=t&&t.closest('[data-screen]');if(sc&&sc.dataset.screen!==screen){screen=sc.dataset.screen;place()}}
+function nav(name){closePop();screen=name;place()}
+function note(el,x,y){
+  if(!el.closest('[data-screen]'))el=screenEl();
+  var sc=el.closest('[data-screen]'),q=Q.filter(function(q){return el.closest(q.pin)})[0]||Q[cur];
+  var path=pathOf(el,proto),gi=notes.findIndex(function(n){return n.path.join()===path.join()});
+  openPop(gi>=0?notes[gi]:{q:q.id,screen:sc.dataset.screen,where:sc.dataset.screen+' screen',path:path,part:partOf(el,sc,'the whole screen'),text:''},gi,x,y)}
+proto.addEventListener('click',function(e){
+  var g=e.target.closest('[data-goto]');
+  if(g&&!(own()&&noting)){nav(g.dataset.goto);return}
+  if(own())note(e.target,e.clientX,e.clientY)});
+$('#notemode').onclick=function(){noting=!noting;this.setAttribute('aria-pressed',String(noting));this.textContent='Note mode: '+(noting?'on':'off')};
+$('#addscreen').onclick=function(){var r=this.getBoundingClientRect();note(screenEl(),r.left,r.bottom)};
 proto.addEventListener('keydown',function(e){var g=e.target.closest('[data-goto]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();nav(g.dataset.goto)}});
-wrap.addEventListener('click',function(e){var b=e.target.closest('.di-pin');if(b)go(+b.dataset.pin)});
+wrap.addEventListener('click',function(e){var b=e.target.closest('.di-pin'),k=e.target.closest('.di-mark');if(b)go(+b.dataset.pin);if(k){var gi=+k.dataset.n,r=k.getBoundingClientRect();openPop(notes[gi],gi,r.left,r.bottom)}});
 var qp=$('#qpanel');
 qp.addEventListener('change',function(e){var t=e.target;if(t.type!=='radio')return;picks[t.name]=t.value;applyPicks();panel()});
 qp.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')words[Q[cur].id]=e.target.value});
