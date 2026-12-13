@@ -2,6 +2,8 @@
 
 Every screen the map names gets an answer in every state, at every size and for every interaction. The coverage grid in [files.md](files.md) is the checklist; the sitting ends when no cell is blank.
 
+Layout: Pinned prototype ([layouts/pins.html](layouts/pins.html)): the screen as a clickable prototype, with a numbered pin on the part each question changes.
+
 ## Patterns
 
 Group screens that work alike (overview, list, detail, form, settings, empty or error page). Run round 12 once per pattern with its first screen drawn in full, then show every other screen of the pattern with its own content and ask the user to confirm the pattern and name what differs. Each screen's pattern is the user's answer. A screen differs only where the user says so; the rest is the pattern's answer.

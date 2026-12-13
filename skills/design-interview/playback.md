@@ -2,6 +2,8 @@
 
 The user uses the product before any builder does. A prototype built from logged answers alone shows each screen, state and flow as the user decided, and shows the user's gaps as grey.
 
+Layout: Pinned prototype ([layouts/pins.html](layouts/pins.html)): the prototype from step 1 with pins on the parts the heuristic conflicts and corrections are about.
+
 ## 13. Clickable flows
 
 1. Build a clickable prototype of every flow in every state, at phone width then wide, from logged answers alone. Draw anything unanswered as a plain grey placeholder labelled "open".

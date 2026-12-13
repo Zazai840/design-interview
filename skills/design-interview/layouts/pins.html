@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design interview round</title>
+<!--
+Pinned prototype layout for design-interview. Replace the JSON block with the round; touch nothing else.
+Round JSON: { round, title, product, css?, prototype, start?, questions: [ { id, ask, line, pin, options: [ { id, label, expresses?, values } ] } ] }
+- prototype: the product's clickable screens as an HTML fragment drawn 960 px wide, no ids, nothing loaded from the network.
+  Each screen is an element with data-screen="name"; an element with data-goto="name" opens that screen. start names the first screen.
+- Picking or pointing at an option sets data-<question id>="<option id>" on the prototype's root, so css can restyle or reorder it: [data-order="list-first"] .hero{order:2}.
+- pin: a CSS selector for the part of the prototype the question changes; the numbered pin sits on it and shows only while that part is on screen.
+- Write "<" as < inside the JSON so the script block stays valid.
+The frame shares its picking, answer text, Copy and Send code with deck.html; change both together.
+-->
+<style>
+:root{--di-bg:#ececee;--di-sf:#fafafb;--di-tx:#26262a;--di-mu:#5d5d63;--di-ln:#c9c9ce;--di-ac:#3b3b42;--di-on:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+[class^="di-"],[class*=" di-"],.di-head h1,textarea{box-sizing:border-box}
+body{margin:0;background:var(--di-bg);color:var(--di-tx)}
+.di-head{max-width:1240px;margin:0 auto;padding:20px 20px 0}
+.di-head h1{font-size:17px;margin:0}
+.di-head p{margin:2px 0 10px;color:var(--di-mu)}
+.di-cols{max-width:1240px;margin:0 auto;padding:0 20px 28px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.di-cols{grid-template-columns:minmax(0,1fr)}}
+.di-wrap{position:relative}
+.di-stage{position:relative;overflow:hidden;border:1px solid var(--di-ln);border-radius:8px;background:var(--di-sf)}
+.di-m{position:absolute;left:0;top:0;width:960px;transform-origin:0 0}
+.di-m [data-screen][hidden]{display:none}
+.di-m [data-goto]{cursor:pointer}
+.di-pin{font:inherit;position:absolute;z-index:2;width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;border:2px solid var(--di-sf);background:var(--di-ac);color:var(--di-on);font-weight:700;display:grid;place-items:center;box-shadow:0 1px 4px #0006}
+.di-pin.done{background:#1b6b3a}
+.di-pin[aria-pressed=true]{outline:3px solid #1a5fd0;outline-offset:2px}
+.di-hint{margin:8px 0 0;color:var(--di-mu)}
+.di-panel{background:var(--di-sf);border:1px solid var(--di-ln);border-radius:8px;padding:14px}
+.di-panel>section>h2{font-size:17px;margin:0 0 2px}
+.di-line{margin:0 0 10px;color:var(--di-mu)}
+.di-fs{border:0;margin:0;padding:0;display:grid;gap:8px}
+.di-fs>legend{position:absolute;left:-9999px}
+.di-opt{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--di-ln);border-radius:8px;cursor:pointer;min-height:44px;background:var(--di-bg)}
+.di-opt:hover{border-color:var(--di-ac)}
+.di-opt:has(input:checked){border-color:var(--di-ac);box-shadow:0 0 0 2px var(--di-ac)}
+.di-opt:has(input:focus-visible){outline:3px solid #1a5fd0;outline-offset:2px}
+.di-opt .di-row{display:flex;gap:8px;align-items:center}
+.di-opt input{width:18px;height:18px;margin:0;accent-color:var(--di-ac)}
+.di-opt small{color:var(--di-mu)}
+.di-words{display:block;margin-top:12px;color:var(--di-mu)}
+.di-words textarea,#out{display:block;width:100%;min-height:56px;margin-top:4px;padding:8px;font:inherit;color:var(--di-tx);background:var(--di-bg);border:1px solid var(--di-ln);border-radius:6px}
+.di-list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.di-list button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px}
+.di-list button[aria-current=true]{background:var(--di-ac);color:var(--di-on)}
+.di-acts{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.di-acts span{color:var(--di-mu);flex:1}
+.di-acts button,.di-list button{font:inherit;min-height:36px;min-width:36px;padding:6px 14px;border-radius:6px;border:1px solid var(--di-ac);background:var(--di-sf);color:var(--di-tx);cursor:pointer}
+.di-acts .di-pri{background:var(--di-ac);color:var(--di-on)}
+.di-acts button:focus-visible,.di-list button:focus-visible,.di-pin:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+#out{width:100%;min-height:160px}
+[hidden]{display:none!important}
+</style>
+<style id="round-css"></style>
+</head>
+<body>
+<header class="di-head"><h1 id="title"></h1><p id="sub"></p></header>
+<div class="di-cols">
+  <div>
+    <div class="di-wrap" id="wrap"><div class="di-stage" id="stage"><div class="di-m" id="proto"></div></div></div>
+    <p class="di-hint">Use the prototype as you would the product. Click the numbered pins to answer, or click any part to leave a note on it.</p>
+  </div>
+  <aside class="di-panel">
+    <section id="qpanel"></section>
+    <ul class="di-list" id="list"></ul>
+    <div class="di-acts">
+      <span id="msg" role="status" aria-live="polite"></span>
+      <button type="button" id="copy">Copy answers</button>
+      <button type="button" id="send" class="di-pri" hidden>Send to agent</button>
+    </div>
+    <textarea id="out" readonly hidden aria-label="Answers to copy"></textarea>
+  </aside>
+</div>
+<script type="application/json" id="round">{
+ "round": 12,
+ "title": "Home screen",
+ "product": "openstream · Home pattern",
+ "css": ".sc{display:flex;flex-direction:column;height:560px;font:20px/1.4 system-ui,sans-serif;background:#E4E4E6;color:#333336}\n.sc-side{display:flex;gap:10px;padding:14px 24px;background:#F6F6F7}\n.sc-nav{padding:6px 14px;border-radius:8px;color:#77777c}.sc-nav.on{background:#E4E4E6;color:#333336}\n.sc-main{flex:1;padding:28px 44px;display:flex;flex-direction:column;gap:20px}\n.hero,.list{padding:20px 24px;border-radius:14px;background:#F6F6F7}.hero b{display:block;font-size:64px;line-height:1.1}.hero span{color:#77777c}\n.row{display:flex;justify-content:space-between;gap:20px;padding:10px 0;border-bottom:1px solid #ddd}.row:last-child{border:0}.row em{font-style:normal;color:#77777c}\n.btn{order:3;align-self:flex-start;padding:12px 24px;border-radius:10px;background:#55555a;color:#fff;font-weight:600}\n.empty{color:#77777c}\n[data-order=\"list-first\"] .sc-main{display:flex}[data-order=\"list-first\"] .hero{order:2}[data-order=\"list-first\"] .list{order:1}\n[data-state] .row{display:none}[data-state] .hero b{font-size:0}[data-state] .hero b:before{content:\"0\";font-size:64px}[data-state=\"empty\"] .list:before{content:\"Nothing dictated yet. Press Start dictation and speak.\";color:#77777c}",
+ "start": "home",
+ "prototype": "\u003cdiv data-screen=\"home\" class=\"sc\">\u003cdiv class=\"sc-side\">\u003cspan class=\"sc-nav on\" data-goto=\"home\">Home\u003c/span>\u003cspan class=\"sc-nav\" data-goto=\"history\">History\u003c/span>\u003c/div>\u003cdiv class=\"sc-main\">\u003cdiv class=\"hero\">\u003cspan>Words dictated today\u003c/span>\u003cb>2,418\u003c/b>\u003c/div>\u003cdiv class=\"list\">\u003cdiv class=\"row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"btn\">Start dictation\u003c/span>\u003c/div>\u003c/div>\u003cdiv data-screen=\"history\" class=\"sc\">\u003cdiv class=\"sc-side\">\u003cspan class=\"sc-nav\" data-goto=\"home\">Home\u003c/span>\u003cspan class=\"sc-nav on\" data-goto=\"history\">History\u003c/span>\u003c/div>\u003cdiv class=\"sc-main\">\u003cdiv class=\"list\">\u003cdiv class=\"row\">\u003cspan>Notes from the design review\u003c/span>\u003cem>Fri\u003c/em>\u003c/div>\u003cdiv class=\"row\">\u003cspan>Message to Sam about the flat viewing\u003c/span>\u003cem>Thu\u003c/em>\u003c/div>\u003c/div>\u003c/div>\u003c/div>",
+ "questions": [
+  {
+   "id": "order",
+   "ask": "In what order does Home show things?",
+   "line": "Two orders, drawn with real content. Neither is marked.",
+   "pin": ".hero",
+   "options": [
+    {
+     "id": "count-first",
+     "label": "Count, then recent",
+     "values": "words dictated today above the recent list"
+    },
+    {
+     "id": "list-first",
+     "label": "Recent, then count",
+     "values": "recent list above the words dictated today"
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "ask": "What does Home show on the first day?",
+   "line": "The same screen with nothing dictated yet.",
+   "pin": ".list",
+   "options": [
+    {
+     "id": "zero",
+     "label": "A zero count",
+     "values": "count reads 0, list is empty"
+    },
+    {
+     "id": "empty",
+     "label": "An invitation",
+     "values": "list says \"Nothing dictated yet. Press Start dictation and speak.\""
+    }
+   ]
+  }
+ ]
+}</script>
+<script>
+(function(){
+var R=JSON.parse(document.getElementById('round').textContent),Q=R.questions,picks={},cur=0,screen=R.start,words={};
+var $=function(s,r){return(r||document).querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+$('#round-css').textContent=R.css||'';
+$('#title').textContent='Round '+R.round+' · '+R.title;
+$('#sub').textContent=R.product||'';
+var NONE={id:'none',label:'None of these',values:''};
+function opts(q){return q.options.concat([NONE])}
+function optOf(q,id){return opts(q).filter(function(o){return o.id===id})[0]}
+var proto=$('#proto'),stage=$('#stage'),wrap=$('#wrap');
+proto.innerHTML=R.prototype;
+proto.querySelectorAll('[data-goto]').forEach(function(e){e.setAttribute('role','button');e.tabIndex=0});
+screen=screen||proto.querySelector('[data-screen]').dataset.screen;
+Q.forEach(function(q,n){var b=document.createElement('button');b.type='button';b.className='di-pin';b.textContent=n+1;b.setAttribute('aria-label','Question '+(n+1)+': '+q.ask);b.dataset.pin=n;wrap.appendChild(b)});
+
+function said(q){return(words[q.id]||'').trim()}
+function text(){
+  return 'Round '+R.round+' · '+R.title+(R.product?' · '+R.product:'')+'\n'+Q.map(function(q){
+    var p=picks[q.id],ex=q.options.filter(function(o){return o.expresses}).map(function(o){return o.expresses+' ('+o.label+')'}).join('; ');
+    return '\nquestion: '+q.id+'\nasked: '+q.ask+'\nshown:\n'+q.options.map(function(o){return '- '+o.label+(o.values?': '+o.values:'')}).join('\n')+
+      (ex?'\nexpresses: '+ex:'')+'\npicked: '+(p?(p==='none'?'none of these':optOf(q,p).label):'open')+(said(q)?'\nsaid: "'+said(q)+'"':'')}).join('\n')}
+function data(){return{round:R.round,answers:Q.map(function(q){return{id:q.id,picked:picks[q.id]||'open',said:said(q)}})}}
+
+function setAttr(q,id){var a='data-'+q.id;if(id&&id!=='none')proto.setAttribute(a,id);else proto.removeAttribute(a)}
+function applyPicks(){Q.forEach(function(q){setAttr(q,picks[q.id])})}
+function place(){
+  var w=stage.clientWidth,s=w/960;if(!w)return;
+  proto.style.transform='scale('+s+')';stage.style.height=proto.offsetHeight*s+'px';
+  proto.querySelectorAll('[data-screen]').forEach(function(e){e.hidden=e.dataset.screen!==screen});
+  var W=wrap.getBoundingClientRect();
+  Q.forEach(function(q,n){var b=$('[data-pin="'+n+'"]'),t=proto.querySelector(q.pin),r=t&&t.getBoundingClientRect();
+    b.hidden=!r||!r.width;if(b.hidden)return;
+    b.style.left=Math.min(r.right-W.left-14,W.width-30)+'px';b.style.top=Math.max(r.top-W.top-14,0)+'px';
+    b.classList.toggle('done',!!picks[q.id]);b.setAttribute('aria-pressed',String(n===cur))})}
+function panel(){
+  var q=Q[cur];
+  $('#qpanel').innerHTML='<h2>'+(cur+1)+'. '+esc(q.ask)+'</h2><p class="di-line">'+esc(q.line)+'</p><fieldset class="di-fs"><legend>'+esc(q.ask)+'</legend>'+
+   opts(q).map(function(o){return '<label class="di-opt" data-o="'+esc(o.id)+'"><span class="di-row"><input type="radio" name="'+esc(q.id)+'" value="'+esc(o.id)+'"'+(picks[q.id]===o.id?' checked':'')+'><b>'+esc(o.label)+'</b></span>'+
+    (o.values?'<small>'+esc(o.values)+'</small>':'')+(o.expresses?'<small>expresses: '+esc(o.expresses)+'</small>':'')+'</label>'}).join('')+'</fieldset>'+
+   '<label class="di-words">Your words (optional). If none of these fit, say what is missing.<textarea>'+esc(words[q.id]||'')+'</textarea></label>';
+  $('#list').innerHTML=Q.map(function(x,n){var p=picks[x.id];return '<li><button type="button" data-q="'+n+'"'+(n===cur?' aria-current="true"':'')+'><span>'+(n+1)+'. '+esc(x.ask)+'</span><span>'+(p?(p==='none'?'none':esc(optOf(x,p).label)):'open')+'</span></button></li>'}).join('');
+  place()}
+function go(n){cur=n;panel();var t=proto.querySelector(Q[n].pin);var sc=t&&t.closest('[data-screen]');if(sc&&sc.dataset.screen!==screen){screen=sc.dataset.screen;place()}}
+function nav(name){screen=name;place()}
+proto.addEventListener('click',function(e){var g=e.target.closest('[data-goto]');if(g)nav(g.dataset.goto)});
+proto.addEventListener('keydown',function(e){var g=e.target.closest('[data-goto]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();nav(g.dataset.goto)}});
+wrap.addEventListener('click',function(e){var b=e.target.closest('.di-pin');if(b)go(+b.dataset.pin)});
+var qp=$('#qpanel');
+qp.addEventListener('change',function(e){var t=e.target;if(t.type!=='radio')return;picks[t.name]=t.value;applyPicks();panel()});
+qp.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')words[Q[cur].id]=e.target.value});
+function preview(e){var l=e.target.closest&&e.target.closest('.di-opt');if(l)setAttr(Q[cur],l.dataset.o)}
+qp.addEventListener('mouseover',preview);qp.addEventListener('focusin',preview);
+qp.addEventListener('mouseleave',applyPicks);qp.addEventListener('focusout',applyPicks);
+$('#list').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b)go(+b.dataset.q)});
+$('#copy').onclick=function(){
+  var t=text(),o=$('#out');
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#msg').textContent='Answers copied. Paste them into the chat.'},function(){o.hidden=false;o.value=t;o.focus();o.select();$('#msg').textContent='Copy the answers below and paste them into the chat.'})};
+$('#send').onclick=function(){
+  window.lavish.queuePrompt(text(),{tag:'round-answers',text:'Round '+R.round+' answers',queueKey:'round-'+R.round,data:data()});
+  if(window.lavish.sendQueuedPrompts)window.lavish.sendQueuedPrompts();
+  $('#msg').textContent='Sent. You can close this page.'};
+$('#send').hidden=!window.lavish;
+window.addEventListener('load',function(){$('#send').hidden=!window.lavish;place()});
+window.addEventListener('resize',place);
+go(0);
+})();
+</script>
+</body>
+</html>

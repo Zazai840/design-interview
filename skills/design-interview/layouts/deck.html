@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design interview round</title>
+<!--
+Step deck layout for design-interview. Replace the JSON block with the round; touch nothing else.
+Round JSON: { round, title, product, css?, questions: [ { id, ask, line, options: [ { id, label, expresses?, values, mock? } ] } ] }
+- mock: an HTML fragment drawn 960 px wide with the product's own content; the template scales it. Use no ids and load nothing from the network.
+- css: the stylesheet the mocks need, plain CSS, no @import or url(http...).
+- Write "<" as < inside the JSON so the script block stays valid.
+No network: everything is in this file. Picks stay in the page until Send.
+-->
+<style>
+:root{--di-bg:#ececee;--di-sf:#fafafb;--di-tx:#26262a;--di-mu:#5d5d63;--di-ln:#c9c9ce;--di-ac:#3b3b42;--di-on:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+[class^="di-"],[class*=" di-"],.di-head h1,textarea{box-sizing:border-box}
+body{margin:0;background:var(--di-bg);color:var(--di-tx)}
+.di-head,.di-main,.di-bar{max-width:1040px;margin:0 auto;padding:0 20px}
+.di-head{padding-top:20px}
+.di-head h1{font-size:17px;margin:0}
+.di-head p{margin:2px 0 10px;color:var(--di-mu)}
+.di-prog{display:flex;gap:6px;margin:8px 0 4px}
+.di-prog i{flex:1;height:5px;border-radius:3px;background:var(--di-ln)}
+.di-prog i.on{background:var(--di-ac)}
+.di-sec>h2{font-size:20px;margin:14px 0 2px}
+.di-line{margin:0 0 10px;color:var(--di-mu)}
+.di-stage{max-width:760px;margin:0 auto;border:1px solid var(--di-ln);border-radius:8px;overflow:hidden;background:var(--di-sf);position:relative}
+.di-stage:empty,.di-stage[hidden]{display:none}
+.di-thumb{position:relative;overflow:hidden;border-radius:6px;background:var(--di-sf)}
+.di-m{position:absolute;left:0;top:0;width:960px;transform-origin:0 0}
+.di-cap{text-align:center;margin:6px 0 10px;color:var(--di-mu);min-height:1.45em}
+.di-fs{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.di-fs>legend{position:absolute;left:-9999px}
+.di-opt{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--di-ln);border-radius:8px;background:var(--di-sf);cursor:pointer;min-height:44px}
+.di-opt:hover{border-color:var(--di-ac)}
+.di-opt:has(input:checked){border-color:var(--di-ac);box-shadow:0 0 0 2px var(--di-ac)}
+.di-opt:has(input:focus-visible){outline:3px solid #1a5fd0;outline-offset:2px}
+.di-opt input{width:18px;height:18px;margin:0;align-self:flex-start;accent-color:var(--di-ac)}
+.di-opt .di-row{display:flex;gap:8px;align-items:center}
+.di-opt small{color:var(--di-mu)}
+.di-opt .di-txt{margin:0;padding:8px;font-size:13px;white-space:pre-wrap}
+.di-words{display:block;margin-top:14px;color:var(--di-mu)}
+.di-words textarea,#out{display:block;width:100%;min-height:56px;margin-top:4px;padding:8px;font:inherit;color:var(--di-tx);background:var(--di-sf);border:1px solid var(--di-ln);border-radius:6px}
+.di-bar{display:flex;gap:10px;align-items:center;padding-top:16px;padding-bottom:28px}
+.di-bar span{flex:1;color:var(--di-mu)}
+.di-bar button{font:inherit;min-height:36px;min-width:36px;padding:6px 16px;border-radius:6px;border:1px solid var(--di-ac);background:var(--di-sf);color:var(--di-tx);cursor:pointer}
+.di-bar .di-pri{background:var(--di-ac);color:var(--di-on)}
+.di-bar button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.di-bar button:disabled{opacity:.45;cursor:default}
+.di-dl{max-width:760px;margin:10px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 16px}
+.di-dl dt{color:var(--di-mu)}.di-dl dd{margin:0;font-weight:600}
+#out{display:block;width:100%;min-height:160px;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+<style id="round-css"></style>
+</head>
+<body>
+<header class="di-head">
+  <h1 id="title"></h1>
+  <p id="sub"></p>
+  <div class="di-prog" id="prog"></div>
+</header>
+<main class="di-main" id="deck"></main>
+<div class="di-bar">
+  <button type="button" id="back">Back</button>
+  <span id="msg" role="status" aria-live="polite"></span>
+  <button type="button" id="copy" hidden>Copy answers</button>
+  <button type="button" id="send" class="di-pri" hidden>Send to agent</button>
+  <button type="button" id="next" class="di-pri">Next</button>
+</div>
+<script type="application/json" id="round">{
+ "round": 8,
+ "title": "Colour and type",
+ "product": "openstream · Mac menu bar and window",
+ "css": ".mk{display:flex;height:540px;font:20px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx)}\n.mk-side{width:200px;padding:28px 20px;display:flex;flex-direction:column;gap:10px;background:var(--sf)}\n.mk-nav{padding:8px 12px;border-radius:8px;color:var(--mu)}.mk-nav.on{color:var(--tx);background:var(--bg)}.mk-nav.hd{color:var(--ac)}\n.mk-main{flex:1;padding:36px 44px;display:flex;flex-direction:column;gap:22px}\n.mk-hero{padding:24px;border-radius:14px;background:var(--sf)}.mk-hero.fill{background:var(--ac);color:var(--on)}.mk-hero.fill .mk-k{color:var(--on)}\n.mk-k{display:block;color:var(--mu);font-size:18px}.mk-n{font-size:72px;font-weight:700;line-height:1.1}.mk-n.hd{color:var(--ac)}\n.mk-card{border-radius:14px;background:var(--sf);padding:6px 24px}.mk-row{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--mu) 25%,transparent)}.mk-row:last-child{border:0}.mk-row em{font-style:normal;color:var(--mu)}\n.mk-btn{align-self:flex-start;padding:12px 24px;border-radius:10px;background:var(--ac);color:var(--on);font-weight:600}\n.mk-btn kbd{margin-left:12px;opacity:.8;font:inherit}\n.mk-split{display:flex;gap:12px;width:960px}.mk-split>.mk{width:474px}.mk-split .mk-side{width:110px;padding:20px 10px;font-size:17px}.mk-split .mk-main{padding:20px;gap:14px;min-width:0}.mk-split .mk-n{font-size:48px}.mk-split .mk-k{font-size:15px}.mk-split .mk-card{padding:2px 16px}.mk-split .mk-row{font-size:16px;padding:10px 0}.mk-split .mk-btn{padding:8px 14px;font-size:16px}.mk-split .mk-btn kbd{display:none}",
+ "questions": [
+  {
+   "id": "mode",
+   "ask": "Light, dark, or both?",
+   "line": "Options run from one look to two. Every colour is plain grey until you pick a palette.",
+   "options": [
+    {
+     "id": "light",
+     "label": "Light",
+     "values": "always light",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#E4E4E6;--sf:#F6F6F7;--tx:#333336;--mu:#77777c;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "dark",
+     "label": "Dark",
+     "values": "always dark",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#121316;--sf:#1C1D21;--tx:#ECEEF1;--mu:#9DA1A9;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "both",
+     "label": "Both, following the Mac",
+     "values": "light and dark, set by the Mac appearance",
+     "mock": "\u003cdiv class=\"mk-split\">\u003cdiv class=\"mk\" style=\"--bg:#E4E4E6;--sf:#F6F6F7;--tx:#333336;--mu:#77777c;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"mk\" style=\"--bg:#121316;--sf:#1C1D21;--tx:#ECEEF1;--mu:#9DA1A9;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>\u003c/div>"
+    }
+   ]
+  },
+  {
+   "id": "palette",
+   "ask": "Which palette?",
+   "line": "Your reference, then quiet to loud, one outside your values, then the newest style.",
+   "options": [
+    {
+     "id": "ref",
+     "label": "From your reference",
+     "expresses": "openstream today (A2)",
+     "values": "background #ECEDEF, surface #FFFFFF, text #1B1C1E, muted #6A6D73, accent #2B6CB0, text on accent #FFFFFF",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#ECEDEF;--sf:#FFFFFF;--tx:#1B1C1E;--mu:#6A6D73;--ac:#2B6CB0;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "quiet",
+     "label": "Quiet",
+     "expresses": "calm, private (A5.1, A5.2)",
+     "values": "background #F3F1EC, surface #FBFAF6, text #25231F, muted #716C64, accent #4F6475, text on accent #FFFFFF",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#F3F1EC;--sf:#FBFAF6;--tx:#25231F;--mu:#716C64;--ac:#4F6475;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "bright",
+     "label": "Bright",
+     "expresses": "quick, sure (A5.3)",
+     "values": "background #F5F6F8, surface #FFFFFF, text #15171A, muted #5F646C, accent #C2410C, text on accent #FFFFFF",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#F5F6F8;--sf:#FFFFFF;--tx:#15171A;--mu:#5F646C;--ac:#C2410C;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "outside",
+     "label": "Outside your values",
+     "values": "background #FFF3D1, surface #FFFFFF, text #2B2100, muted #6E5A1E, accent #6D35D6, text on accent #FFFFFF",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#FFF3D1;--sf:#FFFFFF;--tx:#2B2100;--mu:#6E5A1E;--ac:#6D35D6;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "glass",
+     "label": "Liquid Glass, Apple 2025",
+     "values": "background gradient #D3E0F2 to #E9DCEF, surface rgba(255,255,255,.6), text #111214, muted #565A61, accent #0A6CDB, text on accent #FFFFFF",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:linear-gradient(135deg,#d3e0f2,#e9dcef);--sf:rgba(255,255,255,.6);--tx:#111214;--mu:#565A61;--ac:#0A6CDB;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    }
+   ]
+  },
+  {
+   "id": "accent",
+   "ask": "How much of the screen does the accent cover?",
+   "line": "Options run from a little to a lot, drawn in plain grey.",
+   "options": [
+    {
+     "id": "action",
+     "label": "One action only",
+     "values": "accent on the main button only",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#E4E4E6;--sf:#F6F6F7;--tx:#333336;--mu:#77777c;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "heads",
+     "label": "Headings and actions",
+     "values": "accent on the count, the active item and the button",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#E4E4E6;--sf:#F6F6F7;--tx:#333336;--mu:#77777c;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on hd\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n hd\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    },
+    {
+     "id": "fills",
+     "label": "Large fills",
+     "values": "accent fills the count card and the button",
+     "mock": "\u003cdiv class=\"mk\" style=\"--bg:#E4E4E6;--sf:#F6F6F7;--tx:#333336;--mu:#77777c;--ac:#55555a;--on:#FFFFFF\">\u003cdiv class=\"mk-side\">\u003cspan class=\"mk-nav on hd\">Home\u003c/span>\u003cspan class=\"mk-nav\">History\u003c/span>\u003cspan class=\"mk-nav\">Settings\u003c/span>\u003c/div>\u003cdiv class=\"mk-main\">\u003cdiv class=\"mk-hero fill\">\u003cspan class=\"mk-k\">Words dictated today\u003c/span>\u003cspan class=\"mk-n\">2,418\u003c/span>\u003c/div>\u003cdiv class=\"mk-card\">\u003cdiv class=\"mk-row\">\u003cspan>Reply to Dr. Okonkwo-Hartmann about the quarterly physiotherapy referral backlog\u003c/span>\u003cem>9:41\u003c/em>\u003c/div>\u003cdiv class=\"mk-row\">\u003cspan>Grocery list for Saturday\u003c/span>\u003cem>8:02\u003c/em>\u003c/div>\u003c/div>\u003cspan class=\"mk-btn\">Start dictation\u003ckbd>⌥ Space\u003c/kbd>\u003c/span>\u003c/div>\u003c/div>"
+    }
+   ]
+  }
+ ]
+}</script>
+<script>
+(function(){
+var R=JSON.parse(document.getElementById('round').textContent),Q=R.questions,N=Q.length,picks={},i=0;
+var $=function(s,r){return(r||document).querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+$('#round-css').textContent=R.css||'';
+$('#title').textContent='Round '+R.round+' · '+R.title;
+$('#sub').textContent=R.product||'';
+var NONE={id:'none',label:'None of these',values:''};
+function opts(q){return q.options.concat([NONE])}
+function optOf(q,id){return opts(q).filter(function(o){return o.id===id})[0]}
+function hasMock(q){return q.options.some(function(o){return o.mock})}
+$('#deck').innerHTML=Q.map(function(q,n){
+  return '<section class="di-sec" hidden data-q="'+n+'"><h2>'+(n+1)+' of '+N+' · '+esc(q.ask)+'</h2><p class="di-line">'+esc(q.line)+'</p>'+
+  (hasMock(q)?'<div class="di-stage"></div><p class="di-cap"></p>':'')+
+  '<fieldset class="di-fs"><legend>'+esc(q.ask)+'</legend>'+opts(q).map(function(o){
+    return '<label class="di-opt" data-o="'+esc(o.id)+'"><span class="di-row"><input type="radio" name="'+esc(q.id)+'" value="'+esc(o.id)+'"><b>'+esc(o.label)+'</b></span>'+
+    (o.mock?'<div class="di-thumb"><div class="di-m">'+o.mock+'</div></div>':(o.values?'<p class="di-txt">'+esc(o.values)+'</p>':''))+
+    (o.expresses?'<small>expresses: '+esc(o.expresses)+'</small>':'')+'</label>'}).join('')+'</fieldset>'+
+  '<label class="di-words">Your words (optional). If none of these fit, say what is missing.<textarea name="said-'+esc(q.id)+'"></textarea></label></section>'}).join('')+
+  '<section class="di-sec" hidden data-q="sum"><h2>What I heard</h2><dl class="di-dl" id="heard"></dl><p class="di-line">Anything left open is logged as open.</p><textarea id="out" readonly hidden aria-label="Answers to copy"></textarea></section>';
+$('#prog').innerHTML=Q.concat([0]).map(function(){return '<i></i>'}).join('');
+
+function said(q){return $('[name="said-'+q.id+'"]').value.trim()}
+function text(){
+  return 'Round '+R.round+' · '+R.title+(R.product?' · '+R.product:'')+'\n'+Q.map(function(q){
+    var p=picks[q.id],ex=q.options.filter(function(o){return o.expresses}).map(function(o){return o.expresses+' ('+o.label+')'}).join('; ');
+    return '\nquestion: '+q.id+'\nasked: '+q.ask+'\nshown:\n'+q.options.map(function(o){return '- '+o.label+(o.values?': '+o.values:'')}).join('\n')+
+      (ex?'\nexpresses: '+ex:'')+'\npicked: '+(p?(p==='none'?'none of these':optOf(q,p).label):'open')+(said(q)?'\nsaid: "'+said(q)+'"':'')}).join('\n')}
+function data(){return{round:R.round,answers:Q.map(function(q){return{id:q.id,picked:picks[q.id]||'open',said:said(q)}})}}
+
+function fit(b){var m=b.firstElementChild,w=b.clientWidth;if(!m||!w)return;var s=w/960;m.style.transform='scale('+s+')';b.style.height=m.offsetHeight*s+'px'}
+var ro=window.ResizeObserver&&new ResizeObserver(function(es){es.forEach(function(e){fit(e.target)})});
+document.querySelectorAll('.di-thumb').forEach(function(b){ro&&ro.observe(b)});
+
+function focusOpt(q,id,sec){
+  var st=$('.di-stage',sec);if(!st)return;
+  var o=id&&optOf(q,id);
+  if(!o||!o.mock){st.innerHTML='';st.hidden=true;$('.di-cap',sec).textContent=o?o.label:'';return}
+  st.hidden=false;st.innerHTML='<div class="di-m">'+o.mock+'</div>';ro&&ro.observe(st);fit(st);
+  $('.di-cap',sec).textContent=o.label+(o.expresses?' · expresses: '+o.expresses:'')}
+function show(n){
+  i=n;
+  document.querySelectorAll('#deck>section').forEach(function(s){s.hidden=s.dataset.q!==(n===N?'sum':String(n))});
+  document.querySelectorAll('#prog i').forEach(function(b,k){b.className=k<=n?'on':''});
+  $('#back').disabled=n===0;$('#next').hidden=n===N;
+  if(n<N){var q=Q[n],sec=$('#deck>section[data-q="'+n+'"]');$('#next').textContent=picks[q.id]?'Next':'Skip, leave open';focusOpt(q,picks[q.id]||q.options[0].id,sec)}
+  else{$('#heard').innerHTML=Q.map(function(q){var p=picks[q.id];return '<dt>'+esc(q.ask)+'</dt><dd>'+(p?esc(optOf(q,p).label):'open')+'</dd>'}).join('')}
+  $('#copy').hidden=n!==N;$('#send').hidden=n!==N||!window.lavish;$('#msg').textContent='';
+  document.querySelectorAll('.di-thumb').forEach(fit)}
+var deck=$('#deck');
+deck.addEventListener('change',function(e){var t=e.target;if(t.type!=='radio')return;picks[t.name]=t.value;var n=i;$('#next').textContent='Next';focusOpt(Q[n],t.value,t.closest('section'))});
+function hover(e){var l=e.target.closest&&e.target.closest('.di-opt');if(!l)return;var n=+l.closest('section').dataset.q;focusOpt(Q[n],l.dataset.o,l.closest('section'))}
+deck.addEventListener('mouseover',hover);deck.addEventListener('focusin',hover);
+$('#back').onclick=function(){show(i-1)};$('#next').onclick=function(){show(i+1)};
+$('#copy').onclick=function(){
+  var t=text(),o=$('#out');
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#msg').textContent='Answers copied. Paste them into the chat.'},function(){o.hidden=false;o.value=t;o.focus();o.select();$('#msg').textContent='Copy the answers below and paste them into the chat.'})};
+$('#send').onclick=function(){
+  window.lavish.queuePrompt(text(),{tag:'round-answers',text:'Round '+R.round+' answers',queueKey:'round-'+R.round,data:data()});
+  if(window.lavish.sendQueuedPrompts)window.lavish.sendQueuedPrompts();
+  $('#msg').textContent='Sent. You can close this page.'};
+window.addEventListener('load',function(){$('#send').hidden=i!==N||!window.lavish});
+show(0);
+})();
+</script>
+</body>
+</html>
