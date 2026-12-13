@@ -13,7 +13,7 @@ Round JSON: { round, title, product, css?, prototype, start?, questions: [ { id,
 - pin: a CSS selector for the part of the prototype the question changes; the numbered pin sits on it and shows only while that part is on screen.
 - Write "<" as < inside the JSON so the script block stays valid.
 The frame shares its picking, answer text, note, Copy and Send code with deck.html; change both together.
-With Lavish, annotation is Lavish's own box; without it, the page lets the person click a part and write a note on it, and Copy answers carries each note in `said`.
+With Lavish, annotation is Lavish's own box; without it, the page lets the person click a part and write a note on it, and Send (when served by host.mjs) or Copy answers carries each note in `said`.
 -->
 <style>
 :root{--di-bg:#ececee;--di-sf:#fafafb;--di-tx:#26262a;--di-mu:#5d5d63;--di-ln:#c9c9ce;--di-ac:#3b3b42;--di-on:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -54,6 +54,7 @@ body{margin:0;background:var(--di-bg);color:var(--di-tx)}
 .di-acts span{color:var(--di-mu);flex:1}
 .di-acts button,.di-list button{font:inherit;min-height:36px;min-width:36px;padding:6px 14px;border-radius:6px;border:1px solid var(--di-ac);background:var(--di-sf);color:var(--di-tx);cursor:pointer}
 .di-acts .di-pri{background:var(--di-ac);color:var(--di-on)}
+.di-acts button:disabled{opacity:.45;cursor:default}
 .di-acts button:focus-visible,.di-list button:focus-visible,.di-pin:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 #out{width:100%;min-height:160px}
 .di-hint,.di-tools{color:var(--di-mu);margin:6px 0}
@@ -250,11 +251,12 @@ $('#copy').onclick=function(){
   var t=text(),o=$('#out');
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#msg').textContent='Answers copied. Paste them into the chat.'},function(){o.hidden=false;o.value=t;o.focus();o.select();$('#msg').textContent='Copy the answers below and paste them into the chat.'})};
 $('#send').onclick=function(){
+  if(!window.lavish){window.diHost(text(),data()).then(function(){$('#send').disabled=true;$('#msg').textContent='Sent. You can close this page.'},function(){$('#msg').textContent='Not sent: the agent stopped waiting. Use Copy answers and paste them into the chat.'});return}
   window.lavish.queuePrompt(text(),{tag:'round-answers',text:'Round '+R.round+' answers',queueKey:'round-'+R.round,data:data()});
   if(window.lavish.sendQueuedPrompts)window.lavish.sendQueuedPrompts();
   $('#msg').textContent='Sent. You can close this page.'};
-$('#send').hidden=!window.lavish;
-window.addEventListener('load',function(){$('#send').hidden=!window.lavish;place()});
+$('#send').hidden=!(window.lavish||window.diHost);
+window.addEventListener('load',function(){$('#send').hidden=!(window.lavish||window.diHost);place()});
 window.addEventListener('resize',place);
 go(0);
 })();

@@ -11,7 +11,7 @@ Round JSON: { round, title, product, css?, questions: [ { id, ask, line, options
 - css: the stylesheet the mocks need, plain CSS, no @import or url(http...).
 - Write "<" as < inside the JSON so the script block stays valid.
 No network: everything is in this file. Picks and notes stay in the page until Send or Copy.
-With Lavish, annotation is Lavish's own box; without it, the page lets the person click a mock part and write a note on it, and Copy answers carries each note in `said`.
+With Lavish, annotation is Lavish's own box; without it, the page lets the person click a mock part and write a note on it, and Send (when served by host.mjs) or Copy answers carries each note in `said`.
 -->
 <style>
 :root{--di-bg:#ececee;--di-sf:#fafafb;--di-tx:#26262a;--di-mu:#5d5d63;--di-ln:#c9c9ce;--di-ac:#3b3b42;--di-on:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -276,7 +276,7 @@ function show(n){
   $('#back').disabled=n===0;$('#next').hidden=n===N;
   if(n<N){var q=Q[n],sec=$('#deck>section[data-q="'+n+'"]');$('#next').textContent=picks[q.id]?'Next':'Skip, leave open';focusOpt(q,picks[q.id]||q.options[0].id,sec)}
   else{$('#heard').innerHTML=Q.map(function(q){var p=picks[q.id];return '<dt>'+esc(q.ask)+'</dt><dd>'+(p?esc(optOf(q,p).label):'open')+(function(c){return c?' · '+c+(c>1?' notes':' note'):''})(notes.filter(function(n){return n.q===q.id}).length)+'</dd>'}).join('')}
-  $('#copy').hidden=n!==N;$('#send').hidden=n!==N||!window.lavish;$('#msg').textContent='';
+  $('#copy').hidden=n!==N;$('#send').hidden=n!==N||!(window.lavish||window.diHost);$('#msg').textContent='';
   document.querySelectorAll('.di-thumb').forEach(fit)}
 var deck=$('#deck');
 deck.addEventListener('change',function(e){var t=e.target;if(t.type!=='radio')return;closePop();picks[t.name]=t.value;var n=i;$('#next').textContent='Next';focusOpt(Q[n],t.value,t.closest('section'))});
@@ -299,10 +299,11 @@ $('#copy').onclick=function(){
   var t=text(),o=$('#out');
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#msg').textContent='Answers copied. Paste them into the chat.'},function(){o.hidden=false;o.value=t;o.focus();o.select();$('#msg').textContent='Copy the answers below and paste them into the chat.'})};
 $('#send').onclick=function(){
+  if(!window.lavish){window.diHost(text(),data()).then(function(){$('#send').disabled=true;$('#msg').textContent='Sent. You can close this page.'},function(){$('#msg').textContent='Not sent: the agent stopped waiting. Use Copy answers and paste them into the chat.'});return}
   window.lavish.queuePrompt(text(),{tag:'round-answers',text:'Round '+R.round+' answers',queueKey:'round-'+R.round,data:data()});
   if(window.lavish.sendQueuedPrompts)window.lavish.sendQueuedPrompts();
   $('#msg').textContent='Sent. You can close this page.'};
-window.addEventListener('load',function(){$('#send').hidden=i!==N||!window.lavish});
+window.addEventListener('load',function(){$('#send').hidden=i!==N||!(window.lavish||window.diHost)});
 show(0);
 })();
 </script>
