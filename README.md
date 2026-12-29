@@ -1,6 +1,6 @@
 # design-interview
 
-An agent skill that interviews you the way a senior product designer would, then writes a design system holding only your taste. Every agent that later works in the project reads it.
+An agent skill that interviews you like a senior product designer. It then writes a design system that holds only your taste. Every agent that later works in the project reads that design system.
 
 ```mermaid
 flowchart LR
@@ -12,25 +12,27 @@ flowchart LR
   G -->|one line in AGENTS.md| H[Every later agent]
 ```
 
-Thirteen rounds in four sittings of about 30 minutes; a 6-screen app takes about 90 minutes. UX comes first because every look question is judged against the jobs and flows it records.
+The interview has thirteen rounds in four sittings. Each sitting takes about 30 minutes. A 6-screen app takes about 90 minutes. The UX sittings come first, because every look question is judged against the jobs and flows the interview records.
 
 | You see | The agent never |
 | --- | --- |
-| Your references, then options drawn from the values you gave, one outside them, one in the platform's newest style, each labelled | marks a favourite |
+| Your references. Then options drawn from the values you gave, one outside them, and one in the platform's newest style, each labelled. | marks a favourite |
 | A picture to click for each question | fills in a value you did not give |
-| A clickable prototype where you do each top task | writes a rule with no answer behind it |
+| A clickable prototype. You do each top task in it. | writes a rule with no answer behind it |
 
-Every screen in every state has your answer or is marked open. A coverage audit checks the whole grid, so a builder meets no blank cell and asks you before building on an open one.
+Every screen in every state has your answer or is marked open. A coverage audit checks the whole grid. A builder finds no blank cell, and when it needs an open cell, it asks you first.
 
-What you already said in your opening message is quoted back in one list for a click, then not asked again; only exact values count, never a mood or a direction.
+The interview quotes what you already said in your opening message back to you as one list. You confirm each line with a click, and a confirmed line is not asked again. Only exact values count, never a mood or a direction.
 
-Rounds open as pre-made [Lavish](https://github.com/kunchenguid/lavish-axi) layouts when `lavish-axi` is installed: click the mock-ups, annotate them, and Send returns your picks to the agent. Without Lavish, a small Node script that ships with the skill serves the same page on your computer only and opens your browser: click any part of a mock-up to leave a note on it, and Send returns your picks and notes to the agent. If it cannot run, the page opens as a file and the Copy answers button hands them over.
+Rounds open as pre-made [Lavish](https://github.com/kunchenguid/lavish-axi) layouts when `lavish-axi` is installed. Click the mock-ups, annotate them, and press Send. Send returns your picks to the agent.
 
-Anything you did not decide is listed as open. A builder that needs it asks you first.
+Without Lavish, a small Node script that ships with the skill serves the same page to your computer only, and it opens your browser. Click any part of a mock-up to leave a note on it. Send returns your picks and notes to the agent. If the script cannot run, the page opens as a file. The Copy answers button copies your picks for you to paste into the chat.
+
+Anything you leave undecided is listed as open. A builder asks you before it builds on an open item.
 
 ## Example: openstream
 
-[openstream](https://github.com/Zazai840/openstream), a Mac dictation app, before and after one interview. Its screens were then rebuilt from the `DESIGN.md` it wrote.
+[openstream](https://github.com/Zazai840/openstream), a Mac dictation app, before and after one interview. Its screens were rebuilt from the `DESIGN.md` that the interview wrote.
 
 | Before | After |
 | --- | --- |
@@ -39,11 +41,13 @@ Anything you did not decide is listed as open. A builder that needs it asks you 
 
 ## Install
 
+Run this command:
+
 ```sh
 npx skills@latest add Zazai840/design-interview -g
 ```
 
-Then, in a project, run `/design-interview`, or ask your agent to design a new product's look or redesign an existing one.
+Then run `/design-interview` in a project. You can also ask your agent to design a new product's look, or to redesign an existing one.
 
 ## What it writes in your project
 
